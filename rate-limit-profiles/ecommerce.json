@@ -1,0 +1,90 @@
+{
+  "name": "E-commerce Protection",
+  "description": "Rate limiting for e-commerce sites to prevent scraping, inventory hoarding, and checkout abuse",
+  "rules": [
+    {
+      "description": "Product page scraping prevention",
+      "expression": "(http.request.uri.path matches \"^/products/\" or http.request.uri.path matches \"^/items/\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 120,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Add to cart rate limiting",
+      "expression": "(http.request.uri.path matches \"/cart/add\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 30,
+          "mitigation_timeout": 120
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Checkout process protection",
+      "expression": "(http.request.uri.path matches \"^/checkout/\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 10,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Price checking API - prevent scraping",
+      "expression": "(http.request.uri.path matches \"/api/price\" or http.request.uri.path matches \"/api/inventory\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 60,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Search functionality - prevent enumeration",
+      "expression": "(http.request.uri.path contains \"/search\" or http.request.uri.query contains \"q=\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 60,
+          "mitigation_timeout": 180
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Review/rating submission",
+      "expression": "(http.request.uri.path matches \"/review\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 5,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    }
+  ]
+}

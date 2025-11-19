@@ -1,0 +1,17 @@
+{
+  "name": "Production Domains",
+  "description": "All production domains to apply security rules to",
+  "domains": [
+    "example.com",
+    "www.example.com",
+    "api.example.com",
+    "app.example.com"
+  ],
+  "count": 4,
+  "notes": [
+    "Copy this file to domains.json and customize with your domains",
+    "This list is used for batch operations across multiple domains",
+    "Always validate domains before applying changes",
+    "Keep this file in version control for tracking changes"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "Authentication Protection",
+  "description": "Comprehensive protection for authentication endpoints against brute force attacks",
+  "rules": [
+    {
+      "description": "Login brute force protection - 5 attempts per 5 minutes",
+      "expression": "(http.request.uri.path eq \"/login\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 5,
+          "mitigation_timeout": 600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Password reset - 3 attempts per hour",
+      "expression": "(http.request.uri.path matches \"/password-reset|/forgot-password\" and http.request.method eq \"POST\")",
+      "action": "block",
+      "action_parameters": {
+        "response": {
+          "status_code": 429,
+          "content": "{\"error\": \"Too many password reset attempts\", \"retry_after\": 3600}",
+          "content_type": "application/json"
+        },
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 3,
+          "mitigation_timeout": 3600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Registration endpoint protection",
+      "expression": "(http.request.uri.path matches \"/register|/signup\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 10,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "2FA/MFA verification attempts",
+      "expression": "(http.request.uri.path matches \"/2fa|/mfa|/verify\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 10,
+          "mitigation_timeout": 600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "OAuth callback protection",
+      "expression": "(http.request.uri.path matches \"/oauth/callback|/auth/callback\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 20,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    }
+  ]
+}

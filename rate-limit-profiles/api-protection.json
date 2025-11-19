@@ -1,0 +1,72 @@
+{
+  "name": "API Protection",
+  "description": "Comprehensive rate limiting for API endpoints with tiered protection",
+  "rules": [
+    {
+      "description": "General API rate limit - 1000 requests per hour per IP",
+      "expression": "(http.request.uri.path matches \"^/api/\")",
+      "action": "block",
+      "action_parameters": {
+        "response": {
+          "status_code": 429,
+          "content": "{\"error\": \"Rate limit exceeded\", \"message\": \"Maximum 1000 API requests per hour allowed\"}",
+          "content_type": "application/json"
+        },
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 1000,
+          "mitigation_timeout": 3600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "API authentication endpoints - strict limits",
+      "expression": "(http.request.uri.path matches \"^/api/auth/\" and http.request.method eq \"POST\")",
+      "action": "block",
+      "action_parameters": {
+        "response": {
+          "status_code": 429,
+          "content": "{\"error\": \"Rate limit exceeded\", \"message\": \"Too many authentication attempts\"}",
+          "content_type": "application/json"
+        },
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 5,
+          "mitigation_timeout": 900
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "GraphQL endpoints - complexity limiting",
+      "expression": "(http.request.uri.path eq \"/api/graphql\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src", "http.request.headers[\"authorization\"]"],
+          "period": 60,
+          "requests_per_period": 100,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "API POST/PUT/DELETE operations - stricter limits",
+      "expression": "(http.request.uri.path matches \"^/api/\" and http.request.method in {\"POST\" \"PUT\" \"DELETE\" \"PATCH\"})",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 30,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    }
+  ]
+}

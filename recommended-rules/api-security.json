@@ -1,0 +1,162 @@
+{
+  "name": "API Security Configuration",
+  "description": "Comprehensive security for REST, GraphQL, and WebSocket APIs including injection prevention, rate limiting, and authentication protection.",
+  "source": "OWASP API Security Top 10 + Cloudflare API Best Practices",
+  "technology_stack": "api",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "SQL Injection in API parameters",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "NoSQL Injection (MongoDB, etc.)",
+      "pattern": "nosql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "Command Injection via API",
+      "pattern": "command injection",
+      "mode": "block"
+    },
+    {
+      "comment": "XSS in API responses",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "XXE in XML APIs",
+      "pattern": "xxe",
+      "mode": "block"
+    },
+    {
+      "comment": "SSRF via API parameters",
+      "pattern": "ssrf",
+      "mode": "block"
+    },
+    {
+      "comment": "Remote Code Execution",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "Path traversal in API endpoints",
+      "pattern": "path traversal",
+      "mode": "block"
+    }
+  ],
+  "custom_rules": [
+    {
+      "name": "Rate limit API endpoints - General",
+      "description": "Prevent API abuse and DoS",
+      "expression": "(http.request.uri.path contains \"/api/\")",
+      "rate_limit": {
+        "requests": 60,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit authentication endpoints",
+      "description": "Prevent credential stuffing and brute force",
+      "expression": "(http.request.uri.path contains \"/api/auth\" or http.request.uri.path contains \"/api/login\" or http.request.uri.path contains \"/api/token\")",
+      "rate_limit": {
+        "requests": 5,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit registration endpoints",
+      "description": "Prevent fake account creation",
+      "expression": "(http.request.uri.path contains \"/api/register\" or http.request.uri.path contains \"/api/signup\")",
+      "rate_limit": {
+        "requests": 3,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Block requests without API key header",
+      "description": "Require authentication for API access",
+      "expression": "(http.request.uri.path contains \"/api/\" and not http.request.headers[\"x-api-key\"][*] and not http.request.headers[\"authorization\"][*])",
+      "action": "block",
+      "note": "Customize header names for your API"
+    },
+    {
+      "name": "Validate Content-Type for POST/PUT/PATCH",
+      "description": "Prevent content-type confusion attacks",
+      "expression": "(http.request.method in {\"POST\" \"PUT\" \"PATCH\"} and http.request.uri.path contains \"/api/\" and not http.request.headers[\"content-type\"][*] contains \"application/json\")",
+      "action": "block",
+      "note": "Adjust if your API accepts other content types"
+    },
+    {
+      "name": "Block large payloads",
+      "description": "Prevent DoS via large requests",
+      "expression": "(http.request.uri.path contains \"/api/\" and http.request.body.size gt 1048576)",
+      "action": "block",
+      "note": "1MB limit - adjust based on your needs"
+    },
+    {
+      "name": "Challenge suspicious user agents on API",
+      "description": "Detect automated abuse",
+      "expression": "(http.request.uri.path contains \"/api/\" and (http.user_agent contains \"python\" or http.user_agent contains \"curl\" or http.user_agent contains \"wget\" or http.user_agent eq \"\"))",
+      "action": "managed_challenge",
+      "note": "May block legitimate automation - adjust as needed"
+    },
+    {
+      "name": "Block GraphQL introspection in production",
+      "description": "Prevent schema discovery",
+      "expression": "(http.request.uri.path contains \"/graphql\" and http.request.body.raw contains \"__schema\")",
+      "action": "block",
+      "note": "Enable only for production, allow in dev/staging"
+    },
+    {
+      "name": "Rate limit batch operations",
+      "description": "Prevent abuse of batch endpoints",
+      "expression": "(http.request.uri.path contains \"/api/batch\" or http.request.uri.path contains \"/api/bulk\")",
+      "rate_limit": {
+        "requests": 10,
+        "period": 60,
+        "action": "block"
+      }
+    }
+  ],
+  "recommended_settings": {
+    "security_level": "high",
+    "browser_check": "off",
+    "challenge_ttl": 900,
+    "ssl": "full_strict",
+    "always_use_https": "on",
+    "bot_management": "enabled",
+    "api_shield": "enabled"
+  },
+  "owasp_api_top10_coverage": {
+    "API1_2023_Broken_Object_Level_Authorization": "Implement in application logic + custom rules",
+    "API2_2023_Broken_Authentication": "Rate limiting + challenge on auth endpoints",
+    "API3_2023_Broken_Object_Property_Level_Authorization": "Implement in application logic",
+    "API4_2023_Unrestricted_Resource_Consumption": "Rate limiting + payload size limits",
+    "API5_2023_Broken_Function_Level_Authorization": "Implement in application logic + path protection",
+    "API6_2023_Unrestricted_Access_to_Sensitive_Business_Flows": "Rate limiting + bot management",
+    "API7_2023_Server_Side_Request_Forgery": "SSRF WAF rules enabled",
+    "API8_2023_Security_Misconfiguration": "Configuration hardening + GraphQL introspection block",
+    "API9_2023_Improper_Inventory_Management": "Document all endpoints + monitoring",
+    "API10_2023_Unsafe_Consumption_of_APIs": "Input validation + injection protection"
+  },
+  "notes": [
+    "This configuration implements OWASP API Security Top 10 protections",
+    "Rate limits should be adjusted based on your API's expected traffic",
+    "Consider implementing API Shield for additional protection (Enterprise plan)",
+    "Use API tokens with minimal required permissions",
+    "Implement proper authentication and authorization in your application",
+    "Enable CORS properly to prevent cross-origin attacks",
+    "Log all API access for security monitoring",
+    "Consider using mutual TLS for sensitive APIs",
+    "Test thoroughly in staging before production deployment",
+    "Some rules may need customization based on your API design"
+  ]
+}

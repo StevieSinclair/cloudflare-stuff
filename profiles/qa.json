@@ -1,0 +1,25 @@
+{
+  "name": "QA Environment",
+  "description": "WAF configuration for QA/development environments with relaxed security for testing",
+  "waf_package": {
+    "sensitivity": "low",
+    "action_mode": "simulate"
+  },
+  "waf_rules": [
+    {
+      "comment": "Example: Enable specific rule by ID",
+      "id": "100000",
+      "mode": "simulate"
+    },
+    {
+      "comment": "Example: Enable rules matching a pattern in description",
+      "pattern": "SQL injection",
+      "mode": "simulate"
+    }
+  ],
+  "notes": [
+    "QA environments use 'simulate' mode to log threats without blocking",
+    "Low sensitivity to reduce false positives during development",
+    "Customize the waf_rules array to enable/disable specific rules as needed"
+  ]
+}

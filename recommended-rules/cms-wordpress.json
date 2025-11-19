@@ -1,0 +1,114 @@
+{
+  "name": "WordPress Security Configuration",
+  "description": "Comprehensive security configuration for WordPress sites including plugin protection, XML-RPC hardening, and admin area security.",
+  "source": "Cloudflare WordPress Best Practices + Community Standards",
+  "technology_stack": "wordpress",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "Enable all WordPress-specific rules",
+      "pattern": "wordpress",
+      "mode": "block"
+    },
+    {
+      "comment": "SQL Injection targeting WordPress database",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "XSS attacks on WordPress",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "Remote Code Execution attempts",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "File inclusion attacks (common in plugin vulnerabilities)",
+      "pattern": "file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "Path traversal to access WordPress config",
+      "pattern": "path traversal",
+      "mode": "block"
+    },
+    {
+      "comment": "PHP injection and eval attempts",
+      "pattern": "php injection",
+      "mode": "block"
+    }
+  ],
+  "custom_rules": [
+    {
+      "name": "Protect wp-login.php",
+      "description": "Rate limit login attempts to prevent brute force",
+      "expression": "(http.request.uri.path contains \"/wp-login.php\")",
+      "action": "challenge",
+      "rate_limit": {
+        "requests": 5,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Protect wp-admin area",
+      "description": "Additional verification for admin area access",
+      "expression": "(http.request.uri.path contains \"/wp-admin/\" and not http.request.uri.path contains \"/wp-admin/admin-ajax.php\")",
+      "action": "managed_challenge"
+    },
+    {
+      "name": "Block access to xmlrpc.php",
+      "description": "Disable XML-RPC to prevent DDoS and brute force",
+      "expression": "(http.request.uri.path eq \"/xmlrpc.php\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to wp-config.php",
+      "description": "Prevent configuration file access",
+      "expression": "(http.request.uri.path contains \"wp-config\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect wp-content/uploads from PHP execution",
+      "description": "Block PHP files in uploads directory",
+      "expression": "(http.request.uri.path contains \"/wp-content/uploads/\" and http.request.uri.path contains \".php\")",
+      "action": "block"
+    },
+    {
+      "name": "Block WordPress user enumeration",
+      "description": "Prevent ?author= enumeration attempts",
+      "expression": "(http.request.uri.query contains \"author=\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to readme and license files",
+      "description": "Hide WordPress version information",
+      "expression": "(http.request.uri.path contains \"readme.html\" or http.request.uri.path contains \"license.txt\")",
+      "action": "block"
+    }
+  ],
+  "recommended_settings": {
+    "security_level": "high",
+    "browser_check": "on",
+    "challenge_ttl": 1800,
+    "ssl": "full_strict",
+    "always_use_https": "on",
+    "automatic_https_rewrites": "on",
+    "bot_management": "enabled"
+  },
+  "notes": [
+    "This configuration is specifically tuned for WordPress sites",
+    "xmlrpc.php is blocked by default - enable only if needed for specific plugins",
+    "wp-login.php rate limiting prevents brute force attacks",
+    "Consider using Wordfence or similar plugin for additional protection",
+    "Test thoroughly in staging, especially if using custom plugins",
+    "Update rules when installing new plugins with known vulnerabilities",
+    "Consider using Cloudflare's Automatic Platform Optimization for WordPress"
+  ]
+}

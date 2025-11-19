@@ -1,0 +1,120 @@
+{
+  "name": "Drupal Security Configuration",
+  "description": "Security configuration for Drupal sites including core protection, module security, and admin area hardening.",
+  "source": "Cloudflare Drupal Best Practices + Drupal Security Team Guidelines",
+  "technology_stack": "drupal",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "Enable all Drupal-specific rules",
+      "pattern": "drupal",
+      "mode": "block"
+    },
+    {
+      "comment": "SQL Injection protection for Drupal",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "XSS protection",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "Remote Code Execution prevention",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "File inclusion attacks",
+      "pattern": "file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "Path traversal protection",
+      "pattern": "path traversal",
+      "mode": "block"
+    },
+    {
+      "comment": "PHP injection prevention",
+      "pattern": "php injection",
+      "mode": "block"
+    }
+  ],
+  "custom_rules": [
+    {
+      "name": "Protect user login page",
+      "description": "Rate limit login attempts",
+      "expression": "(http.request.uri.path eq \"/user/login\" or http.request.uri.path eq \"/user\")",
+      "action": "challenge",
+      "rate_limit": {
+        "requests": 5,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Protect admin area",
+      "description": "Additional verification for admin paths",
+      "expression": "(http.request.uri.path contains \"/admin/\")",
+      "action": "managed_challenge"
+    },
+    {
+      "name": "Block access to .htaccess files",
+      "description": "Prevent configuration file access",
+      "expression": "(http.request.uri.path contains \".htaccess\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to settings.php",
+      "description": "Protect Drupal configuration file",
+      "expression": "(http.request.uri.path contains \"settings.php\" or http.request.uri.path contains \"settings.local.php\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect update.php",
+      "description": "Block unauthorized access to update script",
+      "expression": "(http.request.uri.path eq \"/update.php\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect install.php",
+      "description": "Block access to installation script on live site",
+      "expression": "(http.request.uri.path eq \"/install.php\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to text files",
+      "description": "Hide version and changelog information",
+      "expression": "(http.request.uri.path contains \"CHANGELOG.txt\" or http.request.uri.path contains \"README.txt\" or http.request.uri.path contains \"INSTALL.txt\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect vendor directory",
+      "description": "Block direct access to composer vendor directory",
+      "expression": "(http.request.uri.path contains \"/vendor/\")",
+      "action": "block"
+    }
+  ],
+  "recommended_settings": {
+    "security_level": "high",
+    "browser_check": "on",
+    "challenge_ttl": 1800,
+    "ssl": "full_strict",
+    "always_use_https": "on",
+    "automatic_https_rewrites": "on",
+    "bot_management": "enabled"
+  },
+  "notes": [
+    "This configuration is optimized for Drupal 8, 9, and 10",
+    "update.php and install.php are blocked - temporarily whitelist during updates",
+    "Consider using Drupal's built-in security features alongside Cloudflare",
+    "Enable Drupal's Security Kit module for additional protection",
+    "Test in staging environment, especially with custom modules",
+    "Update rules after installing new modules",
+    "Consider using Drupal's Content Security Policy module"
+  ]
+}

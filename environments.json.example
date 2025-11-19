@@ -1,0 +1,35 @@
+{
+  "profiles_directory": "profiles",
+  "environments": {
+    "qa": {
+      "profile": "qa",
+      "domains": [
+        "qa.example.com",
+        "qa-api.example.com",
+        "dev.example.com"
+      ]
+    },
+    "staging": {
+      "profile": "staging",
+      "domains": [
+        "staging.example.com",
+        "staging-api.example.com",
+        "uat.example.com"
+      ]
+    },
+    "production": {
+      "profile": "production",
+      "domains": [
+        "example.com",
+        "www.example.com",
+        "api.example.com"
+      ]
+    }
+  },
+  "notes": [
+    "Copy this file to environments.json and customize with your domains",
+    "Each environment can use a different profile from the profiles/ directory",
+    "You can create custom profiles for specific use cases",
+    "Use manage_waf_environments.py to apply configurations"
+  ]
+}

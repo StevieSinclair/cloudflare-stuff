@@ -1,0 +1,81 @@
+{
+  "name": "Admin Area Protection",
+  "description": "Strict rate limiting for administrative areas and sensitive operations",
+  "rules": [
+    {
+      "description": "Admin login - very strict rate limiting",
+      "expression": "(http.request.uri.path matches \"^/admin/login|^/wp-admin/|^/administrator/\" and http.request.method eq \"POST\")",
+      "action": "block",
+      "action_parameters": {
+        "response": {
+          "status_code": 429,
+          "content": "{\"error\": \"Too many login attempts\", \"message\": \"Please wait before trying again\"}",
+          "content_type": "application/json"
+        },
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 3,
+          "mitigation_timeout": 900
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Admin area general access",
+      "expression": "(http.request.uri.path matches \"^/admin/|^/dashboard/\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 30,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Configuration change endpoints",
+      "expression": "(http.request.uri.path matches \"^/admin/settings|^/admin/config\" and http.request.method in {\"POST\" \"PUT\" \"PATCH\"})",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 10,
+          "mitigation_timeout": 600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Bulk operations and exports",
+      "expression": "(http.request.uri.path matches \"^/admin/export|^/admin/bulk\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 5,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "User management operations",
+      "expression": "(http.request.uri.path matches \"^/admin/users\" and http.request.method in {\"POST\" \"DELETE\" \"PUT\"})",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 15,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    }
+  ]
+}

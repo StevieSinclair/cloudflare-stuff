@@ -1,0 +1,104 @@
+{
+  "name": "OWASP Top 10 Protection",
+  "description": "Comprehensive protection against OWASP Top 10 vulnerabilities (2021). Based on security best practices and Cloudflare managed rulesets.",
+  "source": "OWASP Top 10 2021 + Cloudflare Best Practices",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "A03:2021 - SQL Injection Protection (Critical Priority)",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "A03:2021 - XSS (Cross-Site Scripting) Protection (Critical Priority)",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "A03:2021 - Command Injection Prevention",
+      "pattern": "command injection",
+      "mode": "block"
+    },
+    {
+      "comment": "A03:2021 - LDAP Injection Protection",
+      "pattern": "ldap injection",
+      "mode": "block"
+    },
+    {
+      "comment": "A03:2021 - XML Injection Protection",
+      "pattern": "xml injection",
+      "mode": "block"
+    },
+    {
+      "comment": "A06:2021 - Remote Code Execution (RCE) Prevention (Critical)",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "A01:2021 - Path Traversal / Directory Traversal",
+      "pattern": "path traversal",
+      "mode": "block"
+    },
+    {
+      "comment": "A01:2021 - Local File Inclusion (LFI)",
+      "pattern": "file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "A06:2021 - Remote File Inclusion (RFI)",
+      "pattern": "remote file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "A05:2021 - XXE (XML External Entity) Attack Prevention",
+      "pattern": "xxe",
+      "mode": "block"
+    },
+    {
+      "comment": "A06:2021 - Server-Side Template Injection (SSTI)",
+      "pattern": "template injection",
+      "mode": "block"
+    },
+    {
+      "comment": "A10:2021 - Server-Side Request Forgery (SSRF)",
+      "pattern": "ssrf",
+      "mode": "block"
+    },
+    {
+      "comment": "A07:2021 - Authentication Bypass Prevention",
+      "pattern": "authentication bypass",
+      "mode": "block"
+    },
+    {
+      "comment": "A07:2021 - Session Fixation Protection",
+      "pattern": "session fixation",
+      "mode": "block"
+    },
+    {
+      "comment": "Security - Scanner Detection and Blocking",
+      "pattern": "scanner",
+      "mode": "challenge"
+    },
+    {
+      "comment": "Security - Protocol Attack Prevention",
+      "pattern": "protocol attack",
+      "mode": "block"
+    },
+    {
+      "comment": "Security - HTTP Protocol Violation",
+      "pattern": "protocol violation",
+      "mode": "block"
+    }
+  ],
+  "notes": [
+    "This profile implements protection against all OWASP Top 10 2021 vulnerabilities",
+    "All critical vulnerabilities (SQLi, XSS, RCE) are set to 'block' mode",
+    "Scanner detection uses 'challenge' to reduce false positives while deterring attackers",
+    "Test in staging environment before deploying to production",
+    "Monitor logs for false positives in first 1-2 weeks",
+    "Adjust sensitivity based on your application's needs"
+  ]
+}

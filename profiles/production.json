@@ -1,0 +1,37 @@
+{
+  "name": "Production Environment",
+  "description": "WAF configuration for production environments with strict security",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "Example: Block SQL injection attempts",
+      "pattern": "SQL injection",
+      "mode": "block"
+    },
+    {
+      "comment": "Example: Block XSS attempts",
+      "pattern": "XSS",
+      "mode": "block"
+    },
+    {
+      "comment": "Example: Block remote code execution attempts",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "Example: Challenge suspicious requests",
+      "pattern": "scanner",
+      "mode": "challenge"
+    }
+  ],
+  "notes": [
+    "Production environments use 'block' mode for maximum security",
+    "High sensitivity to catch more potential threats",
+    "Monitor logs regularly for false positives",
+    "Test all WAF changes in staging first",
+    "Customize the waf_rules array based on your security requirements and threat model"
+  ]
+}

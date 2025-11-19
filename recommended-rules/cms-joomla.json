@@ -1,0 +1,126 @@
+{
+  "name": "Joomla Security Configuration",
+  "description": "Security configuration for Joomla sites including component protection, admin security, and common vulnerability prevention.",
+  "source": "Cloudflare Joomla Best Practices + Joomla Security Guidelines",
+  "technology_stack": "joomla",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "Enable all Joomla-specific rules",
+      "pattern": "joomla",
+      "mode": "block"
+    },
+    {
+      "comment": "SQL Injection protection",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "XSS protection",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "Remote Code Execution prevention",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "File inclusion attacks",
+      "pattern": "file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "Path traversal protection",
+      "pattern": "path traversal",
+      "mode": "block"
+    },
+    {
+      "comment": "PHP injection prevention",
+      "pattern": "php injection",
+      "mode": "block"
+    }
+  ],
+  "custom_rules": [
+    {
+      "name": "Protect administrator login",
+      "description": "Rate limit admin login attempts",
+      "expression": "(http.request.uri.path contains \"/administrator/\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "rate_limit": {
+        "requests": 5,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Protect administrator area",
+      "description": "Additional verification for admin backend",
+      "expression": "(http.request.uri.path contains \"/administrator/\")",
+      "action": "managed_challenge"
+    },
+    {
+      "name": "Block access to configuration.php",
+      "description": "Protect Joomla configuration file",
+      "expression": "(http.request.uri.path contains \"configuration.php\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to .htaccess",
+      "description": "Prevent configuration file access",
+      "expression": "(http.request.uri.path contains \".htaccess\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect installation directory",
+      "description": "Block access to installation folder (should be deleted anyway)",
+      "expression": "(http.request.uri.path contains \"/installation/\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to tmp directory",
+      "description": "Prevent access to temporary files",
+      "expression": "(http.request.uri.path contains \"/tmp/\")",
+      "action": "block"
+    },
+    {
+      "name": "Block access to logs directory",
+      "description": "Prevent access to log files",
+      "expression": "(http.request.uri.path contains \"/logs/\" or http.request.uri.path contains \"/log/\")",
+      "action": "block"
+    },
+    {
+      "name": "Block PHP execution in images directory",
+      "description": "Prevent malicious PHP in uploads",
+      "expression": "(http.request.uri.path contains \"/images/\" and http.request.uri.path contains \".php\")",
+      "action": "block"
+    },
+    {
+      "name": "Protect XML-RPC",
+      "description": "Challenge XML-RPC requests to prevent abuse",
+      "expression": "(http.request.uri.path contains \"xmlrpc\")",
+      "action": "challenge"
+    }
+  ],
+  "recommended_settings": {
+    "security_level": "high",
+    "browser_check": "on",
+    "challenge_ttl": 1800,
+    "ssl": "full_strict",
+    "always_use_https": "on",
+    "automatic_https_rewrites": "on",
+    "bot_management": "enabled"
+  },
+  "notes": [
+    "This configuration is optimized for Joomla 3.x and 4.x",
+    "Delete the /installation/ directory after site setup",
+    "Consider using Joomla's built-in Two-Factor Authentication",
+    "Test in staging environment, especially with custom extensions",
+    "Update rules after installing new components or plugins",
+    "Use strong passwords and change default admin username",
+    "Keep Joomla core and extensions up to date"
+  ]
+}

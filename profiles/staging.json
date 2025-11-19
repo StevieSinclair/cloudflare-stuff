@@ -1,0 +1,26 @@
+{
+  "name": "Staging Environment",
+  "description": "WAF configuration for staging environments with moderate security for pre-production testing",
+  "waf_package": {
+    "sensitivity": "medium",
+    "action_mode": "challenge"
+  },
+  "waf_rules": [
+    {
+      "comment": "Example: Block known attack patterns",
+      "pattern": "SQL injection",
+      "mode": "block"
+    },
+    {
+      "comment": "Example: Challenge on XSS attempts",
+      "pattern": "XSS",
+      "mode": "challenge"
+    }
+  ],
+  "notes": [
+    "Staging environments use 'challenge' mode to test user experience with security measures",
+    "Medium sensitivity balances security and usability",
+    "Use staging to verify WAF configuration before deploying to production",
+    "Customize the waf_rules array to match your production security posture"
+  ]
+}

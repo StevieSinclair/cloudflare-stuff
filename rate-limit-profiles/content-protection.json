@@ -1,0 +1,90 @@
+{
+  "name": "Content Protection",
+  "description": "Protection for content-heavy sites against form spam, comment abuse, and scraping",
+  "rules": [
+    {
+      "description": "Comment submission rate limiting",
+      "expression": "(http.request.uri.path matches \"/comments\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 5,
+          "mitigation_timeout": 300
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Contact form protection",
+      "expression": "(http.request.uri.path matches \"/contact\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 3,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "File upload limiting",
+      "expression": "(http.request.uri.path matches \"/upload\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 10,
+          "mitigation_timeout": 1800
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Newsletter subscription",
+      "expression": "(http.request.uri.path matches \"/subscribe|/newsletter\" and http.request.method eq \"POST\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 3600,
+          "requests_per_period": 5,
+          "mitigation_timeout": 3600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Download rate limiting",
+      "expression": "(http.request.uri.path matches \"^/download/\" or http.request.uri.path matches \"\\.pdf$|\\.zip$|\\.exe$\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 300,
+          "requests_per_period": 10,
+          "mitigation_timeout": 600
+        }
+      },
+      "enabled": true
+    },
+    {
+      "description": "Search functionality protection",
+      "expression": "(http.request.uri.path contains \"/search\")",
+      "action": "challenge",
+      "action_parameters": {
+        "ratelimit": {
+          "characteristics": ["ip.src"],
+          "period": 60,
+          "requests_per_period": 30,
+          "mitigation_timeout": 180
+        }
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "name": "E-commerce Security Configuration",
+  "description": "Comprehensive security for e-commerce sites including payment protection, checkout security, inventory scraping prevention, and PCI DSS compliance support.",
+  "source": "PCI DSS Requirements + E-commerce Security Best Practices",
+  "technology_stack": "ecommerce",
+  "waf_package": {
+    "sensitivity": "high",
+    "action_mode": "block"
+  },
+  "waf_rules": [
+    {
+      "comment": "SQL Injection (Critical for payment data)",
+      "pattern": "sql injection",
+      "mode": "block"
+    },
+    {
+      "comment": "XSS (Critical for payment forms)",
+      "pattern": "xss",
+      "mode": "block"
+    },
+    {
+      "comment": "Remote Code Execution",
+      "pattern": "remote code execution",
+      "mode": "block"
+    },
+    {
+      "comment": "File inclusion attacks",
+      "pattern": "file inclusion",
+      "mode": "block"
+    },
+    {
+      "comment": "Path traversal",
+      "pattern": "path traversal",
+      "mode": "block"
+    },
+    {
+      "comment": "SSRF attacks",
+      "pattern": "ssrf",
+      "mode": "block"
+    },
+    {
+      "comment": "Command injection",
+      "pattern": "command injection",
+      "mode": "block"
+    }
+  ],
+  "custom_rules": [
+    {
+      "name": "Protect checkout process",
+      "description": "Enhanced security for checkout pages",
+      "expression": "(http.request.uri.path contains \"/checkout\" or http.request.uri.path contains \"/payment\")",
+      "action": "managed_challenge"
+    },
+    {
+      "name": "Rate limit checkout completion",
+      "description": "Prevent automated checkout abuse",
+      "expression": "(http.request.uri.path contains \"/checkout/complete\" or http.request.uri.path contains \"/order/submit\")",
+      "rate_limit": {
+        "requests": 3,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit add to cart",
+      "description": "Prevent cart manipulation attacks",
+      "expression": "(http.request.uri.path contains \"/cart/add\" or http.request.uri.path contains \"/basket/add\")",
+      "rate_limit": {
+        "requests": 30,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Protect admin panel",
+      "description": "Require verification for admin access",
+      "expression": "(http.request.uri.path contains \"/admin\" or http.request.uri.path contains \"/administrator\")",
+      "action": "managed_challenge"
+    },
+    {
+      "name": "Rate limit login attempts",
+      "description": "Prevent credential stuffing",
+      "expression": "(http.request.uri.path contains \"/login\" or http.request.uri.path contains \"/signin\" or http.request.uri.path contains \"/account/login\")",
+      "rate_limit": {
+        "requests": 5,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit account creation",
+      "description": "Prevent fake account registration",
+      "expression": "(http.request.uri.path contains \"/register\" or http.request.uri.path contains \"/signup\" or http.request.uri.path contains \"/account/create\")",
+      "rate_limit": {
+        "requests": 3,
+        "period": 600,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit password reset",
+      "description": "Prevent password reset abuse",
+      "expression": "(http.request.uri.path contains \"/password/reset\" or http.request.uri.path contains \"/forgot-password\")",
+      "rate_limit": {
+        "requests": 3,
+        "period": 300,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Rate limit search functionality",
+      "description": "Prevent inventory scraping and DoS",
+      "expression": "(http.request.uri.path contains \"/search\" or http.request.uri.query contains \"q=\" or http.request.uri.query contains \"search=\")",
+      "rate_limit": {
+        "requests": 20,
+        "period": 60,
+        "action": "challenge"
+      }
+    },
+    {
+      "name": "Rate limit product API",
+      "description": "Prevent inventory scraping via API",
+      "expression": "(http.request.uri.path contains \"/api/products\" or http.request.uri.path contains \"/api/catalog\")",
+      "rate_limit": {
+        "requests": 30,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Block scrapers from product pages",
+      "description": "Prevent price and inventory monitoring",
+      "expression": "(http.request.uri.path contains \"/product/\" and (http.user_agent contains \"bot\" or http.user_agent contains \"crawler\" or http.user_agent contains \"spider\") and not cf.client.bot)",
+      "action": "block"
+    },
+    {
+      "name": "Challenge high-frequency product viewing",
+      "description": "Detect automated product browsing",
+      "expression": "(http.request.uri.path contains \"/product/\")",
+      "rate_limit": {
+        "requests": 100,
+        "period": 60,
+        "action": "challenge"
+      }
+    },
+    {
+      "name": "Protect coupon endpoints",
+      "description": "Prevent coupon guessing attacks",
+      "expression": "(http.request.uri.path contains \"/coupon\" or http.request.uri.path contains \"/promo\" or http.request.uri.path contains \"/discount\")",
+      "rate_limit": {
+        "requests": 10,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Block inventory checking abuse",
+      "description": "Prevent automated inventory monitoring",
+      "expression": "(http.request.uri.path contains \"/inventory\" or http.request.uri.path contains \"/stock\")",
+      "rate_limit": {
+        "requests": 20,
+        "period": 60,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Protect review submission",
+      "description": "Prevent fake review spam",
+      "expression": "(http.request.uri.path contains \"/review\" and http.request.method eq \"POST\")",
+      "rate_limit": {
+        "requests": 5,
+        "period": 3600,
+        "action": "block"
+      }
+    },
+    {
+      "name": "Block access to order history without auth",
+      "description": "Protect customer order data",
+      "expression": "(http.request.uri.path contains \"/orders\" or http.request.uri.path contains \"/order-history\")",
+      "action": "managed_challenge"
+    }
+  ],
+  "recommended_settings": {
+    "security_level": "high",
+    "browser_check": "on",
+    "challenge_ttl": 1800,
+    "ssl": "full_strict",
+    "always_use_https": "on",
+    "automatic_https_rewrites": "on",
+    "bot_management": "enabled",
+    "page_shield": "enabled"
+  },
+  "pci_dss_requirements": {
+    "requirement_6": "WAF must be enabled for PCI DSS 6.6 compliance",
+    "requirement_8": "Strong authentication (rate limiting on login)",
+    "requirement_10": "Enable logging for all security events",
+    "requirement_11": "Regular security testing and monitoring"
+  },
+  "platform_specific_notes": {
+    "shopify": "Many protections built-in, focus on custom app security",
+    "woocommerce": "Use wordpress.json profile + this configuration",
+    "magento": "Enable magento-specific WAF rules if available",
+    "bigcommerce": "Many protections built-in, focus on API security",
+    "custom": "Implement all rules and adjust paths to match your platform"
+  },
+  "notes": [
+    "This configuration addresses e-commerce-specific threats",
+    "PCI DSS requires a WAF for compliance (Requirement 6.6)",
+    "All payment pages should use SSL/TLS (Full Strict mode)",
+    "Rate limits are conservative - adjust based on your traffic",
+    "Consider using Page Shield to monitor third-party scripts",
+    "Enable Bot Management to block malicious bots and scrapers",
+    "Protect against inventory denial by monitoring add-to-cart abuse",
+    "Implement fraud detection in your application layer",
+    "Monitor for unusual patterns: bulk purchases, rapid cart additions",
+    "Test checkout flow thoroughly after enabling these rules",
+    "Consider geographic restrictions if you only serve specific regions",
+    "Use Cloudflare Waiting Room during high-demand product releases"
+  ]
+}
